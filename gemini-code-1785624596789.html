@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ملف القضية: جريمة في عتاقة</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #121212;
+            --panel-bg: #1e1e1e;
+            --text-main: #e0e0e0;
+            --text-muted: #888;
+            --accent-red: #d32f2f;
+            --accent-hover: #b71c1c;
+            --paper-bg: #f4f1ea;
+            --paper-text: #333;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Tajawal', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 250px;
+            background-color: #1a1a1a;
+            border-left: 2px solid #333;
+            display: flex;
+            flex-direction: column;
+            padding: 20px 0;
+        }
+
+        .sidebar-header {
+            text-align: center;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #333;
+            margin-bottom: 20px;
+        }
+
+        .sidebar-header h1 {
+            color: var(--accent-red);
+            font-size: 1.5rem;
+            font-weight: 900;
+        }
+
+        .nav-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            padding: 15px 20px;
+            text-align: right;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-right: 4px solid transparent;
+        }
+
+        .nav-btn:hover {
+            background-color: #2a2a2a;
+            color: var(--text-main);
+        }
+
+        .nav-btn.active {
+            color: white;
+            background-color: #2a2a2a;
+            border-right: 4px solid var(--accent-red);
+        }
+
+        /* Main Content */
+        .main-content {
+            flex-grow: 1;
+            padding: 40px;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h2 {
+            color: var(--accent-red);
+            margin-bottom: 20px;
+            font-size: 2rem;
+            border-bottom: 2px solid #333;
+            padding-bottom: 10px;
+        }
+
+        p {
+            line-height: 1.8;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+        }
+
+        /* Evidence Papers */
+        .paper {
+            background-color: var(--paper-bg);
+            color: var(--paper-text);
+            padding: 30px;
+            border-radius: 5px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .paper::before {
+            content: 'سري للغاية - مباحث السويس';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(-45deg);
+            font-size: 3rem;
+            color: rgba(211, 47, 47, 0.1);
+            pointer-events: none;
+            white-space: nowrap;
+        }
+
+        .paper h3 {
+            border-bottom: 2px solid #ccc;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+            color: #111;
+        }
+
+        /* Suspect Cards */
+        .suspect-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .suspect-card {
+            background-color: var(--panel-bg);
+            border: 1px solid #333;
+            border-radius: 8px;
+            padding: 20px;
+            transition: transform 0.3s;
+        }
+
+        .suspect-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent-red);
+        }
+
+        .suspect-card h3 {
+            color: #fff;
+            margin-bottom: 10px;
+        }
+
+        .badge {
+            display: inline-block;
+            background-color: #333;
+            color: #ccc;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            margin-bottom: 10px;
+        }
+
+        /* Interrogations */
+        .chat-bubble {
+            background-color: #2a2a2a;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            max-width: 80%;
+        }
+
+        .chat-bubble.detective {
+            background-color: #1a365d;
+            margin-right: auto;
+            border-bottom-right-radius: 0;
+        }
+
+        .chat-bubble.suspect {
+            background-color: #3f1d1d;
+            margin-left: auto;
+            border-bottom-left-radius: 0;
+        }
+
+        .chat-name {
+            font-weight: bold;
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+            color: #aaa;
+        }
+
+        /* Accordion for Interrogations */
+        .accordion-btn {
+            background-color: #222;
+            color: #fff;
+            cursor: pointer;
+            padding: 18px;
+            width: 100%;
+            text-align: right;
+            border: none;
+            outline: none;
+            transition: 0.4s;
+            font-size: 1.2rem;
+            border-bottom: 1px solid #444;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .accordion-btn:hover {
+            background-color: #333;
+        }
+
+        .accordion-content {
+            padding: 0 18px;
+            background-color: var(--bg-dark);
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.2s ease-out;
+        }
+
+        /* Accusation Section */
+        .accusation-form {
+            background-color: var(--panel-bg);
+            padding: 30px;
+            border-radius: 8px;
+            border: 2px solid #333;
+        }
+
+        select, button {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+            border: 1px solid #444;
+            background-color: #111;
+            color: #fff;
+            font-size: 1.1rem;
+        }
+
+        button {
+            background-color: var(--accent-red);
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background-color: var(--accent-hover);
+        }
+
+        /* Endings Modal */
+        #ending-modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(0,0,0,0.9);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background-color: var(--panel-bg);
+            padding: 40px;
+            border-radius: 10px;
+            max-width: 600px;
+            text-align: center;
+            border: 2px solid var(--accent-red);
+        }
+        
+        .highlight {
+            color: var(--accent-red);
+            font-weight: bold;
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar Navigation -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <h1>ملف القضية #405</h1>
+            <p style="font-size: 0.9rem; color: #888;">جريمة عتاقة</p>
+        </div>
+        <button class="nav-btn active" onclick="openTab('intro')">1. مقدمة القضية</button>
+        <button class="nav-btn" onclick="openTab('scene')">2. مسرح الجريمة</button>
+        <button class="nav-btn" onclick="openTab('forensics')">3. الأدلة الشرعية</button>
+        <button class="nav-btn" onclick="openTab('suspects')">4. المشتبه بهم</button>
+        <button class="nav-btn" onclick="openTab('interrogations')">5. الاستجوابات</button>
+        <button class="nav-btn" style="color: var(--accent-red); font-weight: bold; margin-top: auto;" onclick="openTab('accuse')">6. توجيه الاتهام</button>
+    </div>
+
+    <!-- Main Content Area -->
+    <div class="main-content">
+
+        <!-- Tab 1: Intro -->
+        <div id="intro" class="tab-content active">
+            <h2>مقدمة القضية</h2>
+            <p>مرحباً بك يا حضرة المحقق.</p>
+            <p>أنا المساعدة "سارة". تم استدعاؤنا صباح اليوم إلى فيلا في منطقة عتاقة بمحافظة السويس. الضحية هو الدكتور "شريف الدالي"، 55 عاماً، طبيب أطفال معروف وصاحب شركة كبرى لاستيراد المستلزمات الطبية. عُثر عليه جثة هامدة في غرفة مكتبه الليلة الماضية.</p>
+            <p>المؤشرات الأولى كانت تبدو وكأنها أزمة قلبية طبيعية، لكن بعد الفحص المبدئي وجدنا آثار ضربة على مؤخرة الرأس، وأشياء أخرى لا تبدو طبيعية في مسرح الجريمة.</p>
+            <p>المشكلة أن كل من كان في الفيلا لديه دافع للتخلص منه، وكل شخص يملك حجة غياب (Alibi) تبدو مثالية. مهمتك هي قراءة الملفات، فحص الأدلة، والربط بينها. <span class="highlight">القاتل الحقيقي ترك ثغرة واحدة فقط تعتمد على التناقض الزمني والفيزيائي للأدلة.</span></p>
+            <p>اقرأ الملفات بحذر.. ولا تصدق كل ما يقال.</p>
+        </div>
+
+        <!-- Tab 2: Crime Scene -->
+        <div id="scene" class="tab-content">
+            <h2>تقرير مسرح الجريمة</h2>
+            <div class="paper">
+                <h3>مذكرة معاينة مباحث السويس - سرية</h3>
+                <p><strong>المكان:</strong> غرفة المكتب بالدور الأرضي لفيلا د. شريف الدالي - عتاقة.</p>
+                <p><strong>حالة الجثة:</strong> الضحية ملقى على الأرض بجوار مكتبه الخشبي. توجد آثار دماء جافة نتيجة كدمة قوية في مؤخرة الرأس.</p>
+                <p><strong>ملاحظات الغرفة:</strong></p>
+                <ul>
+                    <li>شباك المكتب المطل على الحديقة الخلفية كان مفتوحاً بالكامل.</li>
+                    <li>يوجد "فازة" سيراميك مكسورة على الأرض بالقرب من الشباك المفتوح.</li>
+                    <li>خزنة الحائط مغلقة ولا توجد آثار عنف لفتحها.</li>
+                    <li>على رف المكتب، توجد زجاجة عطر فاخرة من ماركة "ليالي" (Lail Perfumes) نصف ممتلئة.</li>
+                    <li><strong>الملاحظة الأهم (رقم 1):</strong> على الأرض بجوار الضحية، توجد ساعة يد كلاسيكية (عقارب) مهشمة الزجاج بالكامل، وعقاربها متوقفة تماماً عند الساعة <strong>10:15 مساءً</strong>.</li>
+                    <li><strong>الملاحظة الأهم (رقم 2):</strong> على سطح المكتب، يوجد فنجان قهوة منسكب، والقهوة سالت من على المكتب وقطرت على الأرض. <span style="color: red; font-weight: bold;">قطرات القهوة الجافة تغطي شظايا زجاج الساعة المهشمة بالكامل من الأعلى.</span></li>
+                    <li>على المكتب أيضاً كوب زجاجي به بقايا شاي أسود.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Tab 3: Forensics -->
+        <div id="forensics" class="tab-content">
+            <h2>تقرير الطب الشرعي والأدلة الجنائية</h2>
+            <div class="paper">
+                <h3>تقرير التشريح والمعمل الجنائي</h3>
+                <p><strong>سبب الوفاة:</strong> صدمة نزفية ناتجة عن ضربة بجسم صلب وحاد (يُرجح أنه ثقالة الورق النحاسية المفقودة من المكتب) أدت إلى تهتك في الجمجمة.</p>
+                <p><strong>وقت الوفاة التقريبي:</strong> بناءً على درجة حرارة الجثة وتيبس العضلات، الوفاة حدثت بين الساعة 9:00 مساءً و 10:30 مساءً.</p>
+                <p><strong>تحليل السموم (Toxicology):</strong> 
+                تم العثور في معدة الضحية على آثار لمادة (Zolpidem) وهي مادة مهدئة ومنومة. الجرعة المكتشفة <strong>ضعيفة جداً وغير مميتة</strong>، ولم تكن سبب الوفاة. المادة تم تناولها عن طريق كوب الشاي الموجود على المكتب.</p>
+                <p><strong>تحليل البصمات:</strong></p>
+                <ul>
+                    <li>كوب الشاي: يحمل بصمات الضحية، وبصمات الممرضة "دينا".</li>
+                    <li>فنجان القهوة المنسكب: يحمل بصمات الضحية، وبصمات شريكه "طارق".</li>
+                    <li>الساعة المهشمة: خالية من البصمات (تم مسحها).</li>
+                </ul>
+                <p><strong>تحليل القهوة المنسكبة:</strong> فنجان القهوة المنسكب على المكتب يحتوي على نسبة من الحليب والسكر.</p>
+            </div>
+            
+            <div class="paper" style="margin-top: 20px;">
+                <h3>سجل راوتر الإنترنت (Smart Home Log)</h3>
+                <p>تم سحب بيانات اتصال الهواتف بشبكة الواي فاي الخاصة بالفيلا ليلة الجريمة:</p>
+                <ul>
+                    <li><strong>21:00</strong> - هاتف "طارق" متصل.</li>
+                    <li><strong>21:30</strong> - هاتف "طارق" غير متصل (Disconnect).</li>
+                    <li><strong>21:45</strong> - هاتف "نهى" (الزوجة) غير متصل فجأة.</li>
+                    <li><strong>22:15</strong> - هاتف "كريم" (ابن الأخ) متصل بالشبكة.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Tab 4: Suspects -->
+        <div id="suspects" class="tab-content">
+            <h2>المشتبه بهم</h2>
+            <div class="suspect-grid">
+                
+                <div class="suspect-card">
+                    <h3>1. نهى (الزوجة)</h3>
+                    <span class="badge">العمر: 42</span>
+                    <span class="badge">الدافع: المال / الخيانة</span>
+                    <p>زوجة الضحية. علاقتهما كانت متوترة جداً في الفترة الأخيرة. المباحث اكتشفت أنها كانت تحول مبالغ كبيرة من حساب زوجها دون علمه.</p>
+                    <p><strong>حجة الغياب:</strong> تدعي أنها كانت في غرفتها بالدور العلوي طوال الليل.</p>
+                </div>
+
+                <div class="suspect-card">
+                    <h3>2. طارق (شريك العمل)</h3>
+                    <span class="badge">العمر: 50</span>
+                    <span class="badge">الدافع: الإفلاس / الشراكة</span>
+                    <p>شريك الضحية في شركة المستلزمات الطبية. الشركة تمر بأزمة مالية طاحنة، والدكتور شريف كان يخطط لفض الشراكة وإعلان إفلاس طارق.</p>
+                    <p><strong>حجة الغياب:</strong> يدعي أنه غادر الفيلا الساعة 9:30 مساءً.</p>
+                </div>
+
+                <div class="suspect-card">
+                    <h3>3. كريم (ابن الأخ)</h3>
+                    <span class="badge">العمر: 25</span>
+                    <span class="badge">الدافع: الميراث / السرقة</span>
+                    <p>شاب عاطل، كان يعتمد على عمه في المصاريف. عمه قام بقطع المصروف عنه مؤخراً لاكتشافه أنه يسرق بعض المواد الكيميائية من المخازن.</p>
+                    <p><strong>حجة الغياب:</strong> يدعي أنه وصل الفيلا الساعة 10:15 مساءً ووجد عمه مقتولاً.</p>
+                </div>
+
+                <div class="suspect-card">
+                    <h3>4. دينا (الممرضة الخاصة)</h3>
+                    <span class="badge">العمر: 32</span>
+                    <span class="badge">الدافع: سرقة / أسرار طبية</span>
+                    <p>ممرضة مقيمة كانت تتابع حالة الدكتور شريف الصحية. تم ضبطها سابقاً تسرق روشتات فارغة لبيع أدوية مخدرة.</p>
+                    <p><strong>حجة الغياب:</strong> تدعي أنها كانت في صيدلية بوسط البلد (السويس) وقت وقوع الجريمة (تم العثور على فاتورة صيدلية معها بتوقيت 10:00 مساءً).</p>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Tab 5: Interrogations -->
+        <div id="interrogations" class="tab-content">
+            <h2>محاضر الاستجواب</h2>
+            <p>اختر المشتبه به لفتح محضر الاستجواب الخاص به:</p>
+
+            <!-- Tarek -->
+            <button class="accordion-btn">استجواب: طارق (شريك العمل) <span>▼</span></button>
+            <div class="accordion-content">
+                <br>
+                <div class="chat-bubble detective">
+                    <div class="chat-name">المحقق:</div>
+                    يا أستاذ طارق، احكيلنا بالتفصيل عملت إيه امبارح بالليل في فيلا الدكتور شريف؟
+                </div>
+                <div class="chat-bubble suspect">
+                    <div class="chat-name">طارق:</div>
+                    يا فندم أنا وصلت عنده الساعة 9 بالليل عشان نراجع شوية ورق تبع الشركة. قعدنا في المكتب، هو طلب شاي لنفسه، وأنا شربت قهوة مظبوطة بلبن.
+                </div>
+                <div class="chat-bubble detective">
+                    <div class="chat-name">المحقق:</div>
+                    ومشيت الساعة كام بالظبط؟
+                </div>
+                <div class="chat-bubble suspect">
+                    <div class="chat-name">طارق:</div>
+                    خلصنا كلام، ولميت ورقي ومشيت الساعة 9:30 بالدقيقة. حتى وأنا بقوم، غصب عني خبطت فنجان القهوة بتاعي ووقع على المكتب بتاعه. اتأسفتله ونزلت ركبت عربيتي ومشيت. شريف كان حي يرزق وبصحة ممتازة لما سيبته.
+                </div>
+            </div>
+
+            <!-- Noha -->
+            <button class="accordion-btn">استجواب: نهى (الزوجة) <span>▼</span></button>
+            <div class="accordion-content">
+                <br>
+                <div class="chat-bubble detective">
+                    <div class="chat-name">المحقق:</div>
+                    مدام نهى، كنتي فين وقت الجريمة؟ وليه الراوتر سجل إن موبايلك فصل من الشبكة الساعة 9:45؟
+                </div>
+                <div class="chat-bubble suspect">
+                    <div class="chat-name">نهى:</div>
+                    أنا كنت فوق في أوضتي بتفرج على مسلسل. النت فصل فجأة الساعة 9:45 فعلاً، فقفلت الموبايل ونمت. 
+                </div>
+                <div class="chat-bubble detective">
+                    <div class="chat-name">المحقق:</div>
+                    مسمعتيش أي صوت غريب؟
+                </div>
+                <div class="chat-bubble suspect">
+                    <div class="chat-name">نهى:</div>
+                    سمعت! الساعة 10:15 بالظبط سمعت صوت هبدة قوية وصوت إزاز بيتكسر جاي من مكتب شريف تحت. أنا خفت أنزل بصراحة.. افتكرته حرامي.. استنيت لحد ما البوليس جه.
+                </div>
+            </div>
+
+            <!-- Karim -->
+            <button class="accordion-btn">استجواب: كريم (ابن الأخ) <span>▼</span></button>
+            <div class="accordion-content">
+                <br>
+                <div class="chat-bubble detective">
+                    <div class="chat-name">المحقق:</div>
+                    كريم، موبايلك لقط واي فاي الفيلا الساعة 10:15.. بتعمل إيه في الوقت ده هناك؟
+                </div>
+                <div class="chat-bubble suspect">
+                    <div class="chat-name">كريم (متوتراً):</div>
+                    أنا.. أنا كنت مزنوق في قرشين. روحت الفيلا من ورا الجنينة، لقيت شباك المكتب مفتوح. نطيت جوه والضلمة كانت كحل.. كعبلت في فازة كبيرة ووقعت اتكسرت. 
+                </div>
+                <div class="chat-bubble detective">
+                    <div class="chat-name">المحقق:</div>
+                    وبعدين؟ قتلت عمك عشان تفتح الخزنة؟
+                </div>
+                <div class="chat-bubble suspect">
+                    <div class="chat-name">كريم:</div>
+                    لا والله العظيم! لما الفازة اتكسرت نورت كشاف الموبايل، لقيت عمي غرقان في دمه على الأرض! اترعبت ونطيت من الشباك تاني وهربت.. أنا ملمستوش!
+                </div>
+            </div>
+
+            <!-- Dina -->
+            <button class="accordion-btn">استجواب: دينا (الممرضة) <span>▼</span></button>
+            <div class="accordion-content">
+                <br>
+                <div class="chat-bubble detective">
+                    <div class="chat-name">المحقق:</div>
+                    دينا، تقرير السموم طلع.. لقينا منوم في شاي الدكتور شريف، وبصماتك على الكوباية. مفيش داعي للإنكار.
+                </div>
+                <div class="chat-bubble suspect">
+                    <div class="chat-name">دينا (تبكي):</div>
+                    أيوة أنا حطيتله نص حباية منوم الساعة 9:00.. بس والله ما كنت عايزة أقتله! أنا كنت عايزاه ينام عشان أقدر أدخل المكتب أسرق دفتر الروشتات لأن عليا ديون. 
+                </div>
+                <div class="chat-bubble detective">
+                    <div class="chat-name">المحقق:</div>
+                    وليه مسرقتيش الدفتر؟
+                </div>
+                <div class="chat-bubble suspect">
+                    <div class="chat-name">دينا:</div>
+                    لأنه كان قاعد مع أستاذ طارق يتكلموا ومخرجش. أنا سيبتلهم الشاي ونزلت رحت صيدلية في وسط البلد السويس أشتري حاجات لنفسي.. ومعايا الفاتورة مطبوع عليها الساعة 10:00 مساءً. أنا مقتلتهوش.. المنوم ميموتش!
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 6: Accusation -->
+        <div id="accuse" class="tab-content">
+            <h2>لوحة الاتهام</h2>
+            <p>لقد قرأت كل الأدلة والاستجوابات. حان الوقت لربط الخيوط واستبعاد الأكاذيب.</p>
+            <p>تذكر: القاتل الحقيقي ارتكب خطأً واحداً يكشف أن حجة غيابه (Alibi) كاذبة، وأن تسلسل الأحداث الذي يدعيه مستحيل فيزيائياً ومنطقياً.</p>
+            
+            <div class="accusation-form">
+                <label for="suspect-select"><strong>من هو القاتل؟</strong></label>
+                <select id="suspect-select">
+                    <option value="" disabled selected>اختر المتهم...</option>
+                    <option value="noha">نهى (الزوجة)</option>
+                    <option value="tarek">طارق (شريك العمل)</option>
+                    <option value="karim">كريم (ابن الأخ)</option>
+                    <option value="dina">دينا (الممرضة)</option>
+                </select>
+
+                <label for="evidence-select"><strong>ما هو الدليل القاطع الذي يفضح كذب القاتل ويثبت إدانته؟</strong></label>
+                <select id="evidence-select">
+                    <option value="" disabled selected>اختر الدليل الحاسم...</option>
+                    <option value="poison">تحليل السموم الذي أثبت وجود منوم في الشاي.</option>
+                    <option value="wifi">انقطاع الإنترنت عن هاتف الزوجة الساعة 9:45.</option>
+                    <option value="coffee_watch">تسرب القهوة فوق زجاج الساعة المهشمة.</option>
+                    <option value="window_vase">دخول كريم من الشباك وكسر الفازة الساعة 10:15.</option>
+                </select>
+
+                <button onclick="makeAccusation()">توجيه الاتهام وإغلاق القضية</button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Modals for Endings -->
+    <div id="ending-modal">
+        <div class="modal-content" id="modal-text">
+            <!-- Text injected via JS -->
+        </div>
+    </div>
+
+    <script>
+        // Tab switching logic
+        function openTab(tabName) {
+            let i, tabcontent, navbtns;
+            tabcontent = document.getElementsByClassName("tab-content");
+            for (i = 0; i < tabcontent.length; i++) {
+                tabcontent[i].classList.remove("active");
+            }
+            navbtns = document.getElementsByClassName("nav-btn");
+            for (i = 0; i < navbtns.length; i++) {
+                navbtns[i].classList.remove("active");
+            }
+            document.getElementById(tabName).classList.add("active");
+            event.currentTarget.classList.add("active");
+        }
+
+        // Accordion logic for interrogations
+        var acc = document.getElementsByClassName("accordion-btn");
+        for (let i = 0; i < acc.length; i++) {
+            acc[i].addEventListener("click", function() {
+                this.classList.toggle("active");
+                var content = this.nextElementSibling;
+                if (content.style.maxHeight) {
+                    content.style.maxHeight = null;
+                } else {
+                    content.style.maxHeight = content.scrollHeight + "px";
+                }
+            });
+        }
+
+        // Accusation Logic
+        function makeAccusation() {
+            let suspect = document.getElementById('suspect-select').value;
+            let evidence = document.getElementById('evidence-select').value;
+            let modal = document.getElementById('ending-modal');
+            let modalContent = document.getElementById('modal-text');
+
+            if (!suspect || !evidence) {
+                alert("يجب اختيار المتهم والدليل أولاً!");
+                return;
+            }
+
+            let resultHTML = "";
+
+            if (suspect === 'dina') {
+                resultHTML = `
+                    <h2 style="color: #d32f2f;">اتهام خاطئ! (نهاية سيئة)</h2>
+                    <p>لقد اتهمت دينا بناءً على وضعها للمنوم.</p>
+                    <p>المشكلة أن تقرير الطب الشرعي أكد أن الجرعة <strong>غير مميتة</strong> وأن سبب الوفاة هو ضربة على الرأس. دينا غادرت الفيلا الساعة 9:30 كما تثبت فاتورة الصيدلية (10:00 في وسط البلد). القاتل الحقيقي أفلت من العقاب وتم إغلاق القضية ضد ممرضة بريئة بتهمة الشروع في السرقة فقط!</p>
+                    <button onclick="closeModal()">حاول مرة أخرى</button>
+                `;
+            } 
+            else if (suspect === 'karim') {
+                resultHTML = `
+                    <h2 style="color: #d32f2f;">اتهام خاطئ! (نهاية سيئة)</h2>
+                    <p>لقد اتهمت كريم لأنه دخل من الشباك الساعة 10:15 والزوجة سمعت صوت التكسير.</p>
+                    <p>ولكن فكر جيداً: كريم كسر "الفازة" وليس الساعة. إذا كان كريم هو من قتل الضحية وكسر الساعة الساعة 10:15.. فكيف تفسر أن قهوة طارق التي انسكبت الساعة 9:30 كانت <strong>فوق</strong> زجاج الساعة؟! هذا مستحيل فيزيائياً. كريم لص غبي، ولكنه ليس القاتل. القاتل الحقيقي حر طليق!</p>
+                    <button onclick="closeModal()">حاول مرة أخرى</button>
+                `;
+            }
+            else if (suspect === 'noha') {
+                resultHTML = `
+                    <h2 style="color: #d32f2f;">اتهام غير مكتمل! (نهاية محبطة)</h2>
+                    <p>الزوجة نهى تكره زوجها ولديها دافع قوي، وانقطاع الإنترنت عن هاتفها مريب.</p>
+                    <p>لكن لا يوجد أي دليل مادي يربطها بمسرح الجريمة. صوت التكسير الذي سمعته الساعة 10:15 كان صوت كريم وهو يكسر الفازة بالخطأ. المحامي الخاص بها أسقط التهم لعدم كفاية الأدلة. القضية قُيدت ضد مجهول!</p>
+                    <button onclick="closeModal()">حاول مرة أخرى</button>
+                `;
+            }
+            else if (suspect === 'tarek' && evidence !== 'coffee_watch') {
+                resultHTML = `
+                    <h2 style="color: #ff9800;">اقتربت جداً! (نهاية غير حاسمة)</h2>
+                    <p>أنت تعرف أن طارق هو القاتل.. ولكن الدليل الذي اخترته لا يكفي لإدانته في المحكمة.</p>
+                    <p>طارق أنكر التهمة واستخدم حجة غيابه (أنه غادر 9:30). بدون الدليل الفيزيائي القاطع الذي يهدم حجة غيابه، لا يمكنك إدانته. فكر في ترتيب الأحداث والأشياء المكسورة والمسكوبة!</p>
+                    <button onclick="closeModal()">حاول مرة أخرى</button>
+                `;
+            }
+            else if (suspect === 'tarek' && evidence === 'coffee_watch') {
+                resultHTML = `
+                    <h2 style="color: #4CAF50; font-size: 2.5rem;">عمل ممتاز يا محقق! (النهاية الحقيقية)</h2>
+                    <p style="text-align: right; line-height: 1.8;">
+                    <strong>هذا هو الحل المنطقي الوحيد:</strong><br><br>
+                    طارق يدعي أنه سكب قهوته بالخطأ وغادر الساعة 9:30. <br>
+                    والساعة المهشمة متوقفة عند 10:15. <br><br>
+                    إذا كانت الجريمة حدثت الساعة 10:15، فكيف يمكن لقهوة طارق (9:30) أن تسيل <strong>فوق</strong> زجاج ساعة لم تُكسر بعد؟!<br><br>
+                    <strong>الحقيقة:</strong> طارق تشاجر مع شريكه وضربه بالتمثال النحاسي الساعة 9:15. أثناء السقوط تحطمت الساعة. طارق بذكائه الماكر، سحب عقارب الساعة المكسورة لتشير إلى 10:15 ليصنع وقت وفاة مزيف يبرئه، معتمداً على علمه بأن كريم يتسلل دائماً في هذا الوقت.<br><br>
+                    لكن في عجلة من أمره للهروب قبل 9:30، اصطدم بمكتب الضحية فسكب قهوته بالخطأ <strong>فوق</strong> زجاج الساعة المتناثر مسبقاً.. ليوقع نفسه في فخ قوانين الفيزياء والزمن!<br><br>
+                    أما صوت التكسير الذي سمعته نهى الساعة 10:15، فلم يكن سوى كريم الأبله الذي تعثر في "الفازة" في الظلام.<br><br>
+                    لقد أثبتّ أنك محقق لا يُشق له غبار. مبروك إغلاق القضية!
+                    </p>
+                    <button style="background-color: #4CAF50;" onclick="location.reload()">إغلاق الملف</button>
+                `;
+            }
+            else {
+                resultHTML = `
+                    <h2 style="color: #d32f2f;">استنتاج خاطئ!</h2>
+                    <p>يوجد خلل في ربط هذا المشتبه به مع هذا الدليل. راجع أوراقك مرة أخرى.</p>
+                    <button onclick="closeModal()">حاول مرة أخرى</button>
+                `;
+            }
+
+            modalContent.innerHTML = resultHTML;
+            modal.style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('ending-modal').style.display = 'none';
+        }
+    </script>
+</body>
+</html>
